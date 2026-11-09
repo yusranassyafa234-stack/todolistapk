@@ -15,5 +15,8 @@ data class TodoItem(
     val category: String = "Kuliah",
     val priority: Priority = Priority.SEDANG,
     val isCompleted: Boolean = false,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val estimatedMinutes: Int = 30,
+    val startHour: Int = 8,
+    val startMinute: Int = 0
 )

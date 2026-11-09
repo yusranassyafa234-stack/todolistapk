@@ -3,6 +3,8 @@ package com.example.to_dolist.ui.main
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -19,10 +21,14 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.navigation3.runtime.NavKey
+import com.example.to_dolist.TaskDetail
 import com.example.to_dolist.data.TodoStorage
 import com.example.to_dolist.model.Priority
 import com.example.to_dolist.model.TodoItem
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -245,6 +251,9 @@ fun MainScreen(
                     items(filteredList, key = { it.id }) { item ->
                         TodoCard(
                             item = item,
+                            onClick = {
+                                onItemClick(item.toTaskDetail())
+                            },
                             onToggleComplete = {
                                 val updated = todoList.map {
                                     if (it.id == item.id) it.copy(isCompleted = !it.isCompleted) else it
@@ -266,16 +275,20 @@ fun MainScreen(
     if (showAddDialog) {
         AddTodoDialog(
             onDismiss = { showAddDialog = false },
-            onAdd = { newTitle, newDesc, newCat, newPriority ->
+            onAdd = { newTitle, newDesc, newCat, newPriority, newMins, newHour, newMin ->
                 val newItem = TodoItem(
                     title = newTitle,
                     description = newDesc,
                     category = newCat,
                     priority = newPriority,
-                    isCompleted = false
+                    isCompleted = false,
+                    estimatedMinutes = newMins,
+                    startHour = newHour,
+                    startMinute = newMin
                 )
                 updateAndSave(listOf(newItem) + todoList)
                 showAddDialog = false
+                onItemClick(newItem.toTaskDetail())
             }
         )
     }
@@ -284,6 +297,7 @@ fun MainScreen(
 @Composable
 fun TodoCard(
     item: TodoItem,
+    onClick: () -> Unit,
     onToggleComplete: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -296,7 +310,7 @@ fun TodoCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onToggleComplete() },
+            .clickable { onClick() },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (item.isCompleted)
@@ -375,6 +389,29 @@ fun TodoCard(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
+
+                    // Badge Estimasi Waktu
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)
+                    ) {
+                        Text(
+                            text = "⏱ ${item.estimatedMinutes} mnt",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    Text(
+                        text = "Detail →",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
 
@@ -394,34 +431,42 @@ fun TodoCard(
 @Composable
 fun AddTodoDialog(
     onDismiss: () -> Unit,
-    onAdd: (title: String, desc: String, category: String, priority: Priority) -> Unit
+    onAdd: (title: String, desc: String, category: String, priority: Priority, estimatedMins: Int, startHour: Int, startMinute: Int) -> Unit
 ) {
+    val currentCal = remember { Calendar.getInstance() }
     var title by remember { mutableStateOf("") }
     var desc by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("Kuliah") }
     var selectedPriority by remember { mutableStateOf(Priority.SEDANG) }
-    var showError by remember { mutableStateOf(false) }
+    var durationText by remember { mutableStateOf("30") }
+    var startHourText by remember { mutableStateOf(String.format("%02d", currentCal.get(Calendar.HOUR_OF_DAY))) }
+    var startMinuteText by remember { mutableStateOf(String.format("%02d", currentCal.get(Calendar.MINUTE))) }
+
+    var titleError by remember { mutableStateOf<String?>(null) }
+    var durationError by remember { mutableStateOf<String?>(null) }
 
     val categories = listOf("Kuliah", "Pribadi", "Pekerjaan", "Lainnya")
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Tambah Tugas Baru", fontWeight = FontWeight.Bold) },
+        title = { Text("Tambah & Rencanakan Tugas", fontWeight = FontWeight.Bold) },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = {
                         title = it
-                        if (it.isNotBlank()) showError = false
+                        if (it.isNotBlank()) titleError = null
                     },
                     label = { Text("Judul Tugas *") },
-                    isError = showError,
+                    isError = titleError != null,
                     supportingText = {
-                        if (showError) Text("Judul tidak boleh kosong!", color = MaterialTheme.colorScheme.error)
+                        titleError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -430,9 +475,52 @@ fun AddTodoDialog(
                     value = desc,
                     onValueChange = { desc = it },
                     label = { Text("Deskripsi (opsional)") },
-                    maxLines = 3,
+                    maxLines = 2,
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                // Input Estimasi Durasi
+                OutlinedTextField(
+                    value = durationText,
+                    onValueChange = {
+                        durationText = it
+                        val m = it.toIntOrNull()
+                        if (m != null && m > 0) durationError = null
+                    },
+                    label = { Text("Estimasi Waktu Pengerjaan (Menit) *") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    isError = durationError != null,
+                    supportingText = {
+                        durationError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                // Input Jam Mulai
+                Text("Waktu Mulai Tugas (Jam : Menit):", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedTextField(
+                        value = startHourText,
+                        onValueChange = {
+                            if (it.length <= 2 && it.all { c -> c.isDigit() }) startHourText = it
+                        },
+                        label = { Text("Jam (0-23)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = startMinuteText,
+                        onValueChange = {
+                            if (it.length <= 2 && it.all { c -> c.isDigit() }) startMinuteText = it
+                        },
+                        label = { Text("Menit (0-59)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
 
                 Text("Kategori:", fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -474,14 +562,33 @@ fun AddTodoDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    if (title.isBlank()) {
-                        showError = true
-                    } else {
-                        onAdd(title.trim(), desc.trim(), selectedCategory, selectedPriority)
+                    val isTitleValid = title.isNotBlank()
+                    val parsedMins = durationText.trim().toIntOrNull()
+                    val isDurationValid = parsedMins != null && parsedMins > 0
+
+                    if (!isTitleValid) {
+                        titleError = "Judul tugas tidak boleh kosong!"
+                    }
+                    if (!isDurationValid) {
+                        durationError = "Estimasi harus angka lebih dari 0 menit!"
+                    }
+
+                    if (isTitleValid && isDurationValid) {
+                        val parsedHour = (startHourText.toIntOrNull() ?: currentCal.get(Calendar.HOUR_OF_DAY)).coerceIn(0, 23)
+                        val parsedMin = (startMinuteText.toIntOrNull() ?: currentCal.get(Calendar.MINUTE)).coerceIn(0, 59)
+                        onAdd(
+                            title.trim(),
+                            desc.trim(),
+                            selectedCategory,
+                            selectedPriority,
+                            parsedMins,
+                            parsedHour,
+                            parsedMin
+                        )
                     }
                 }
             ) {
-                Text("Simpan")
+                Text("Proses & Simpan")
             }
         },
         dismissButton = {
@@ -489,5 +596,43 @@ fun AddTodoDialog(
                 Text("Batal")
             }
         }
+    )
+}
+
+fun TodoItem.toTaskDetail(): TaskDetail {
+    val cal = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, startHour)
+        set(Calendar.MINUTE, startMinute)
+        add(Calendar.MINUTE, estimatedMinutes)
+    }
+    val targetTimeFormatted = String.format("%02d:%02d WIB", cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
+
+    val (urgency, advice) = when {
+        estimatedMinutes < 30 -> Pair(
+            "Tugas Ringan (Quick Win)",
+            "Tugas ini tergolong cepat. Sangat disarankan untuk langsung dikerjakan sekarang dalam satu sesi singkat tanpa distraksi."
+        )
+        estimatedMinutes <= 90 -> Pair(
+            "Tugas Sedang (Fokus Terarah)",
+            "Tugas standar. Singkirkan notifikasi HP dan selesaikan dalam 1 sesi fokus mendalam."
+        )
+        else -> Pair(
+            "Tugas Berat (Deep Work)",
+            "Tugas kompleks dan panjang. Sangat direkomendasikan menerapkan teknik Pomodoro: 25 menit kerja intensif diselingi 5 menit istirahat berkala agar tidak jenuh."
+        )
+    }
+
+    return TaskDetail(
+        id = id,
+        title = title,
+        description = description,
+        category = category,
+        priority = priority.label,
+        estimatedMinutes = estimatedMinutes,
+        targetTime = targetTimeFormatted,
+        urgencyStatus = urgency,
+        focusTips = advice,
+        startHour = startHour,
+        startMinute = startMinute
     )
 }

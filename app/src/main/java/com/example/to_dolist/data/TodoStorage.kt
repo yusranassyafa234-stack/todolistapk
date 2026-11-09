@@ -66,7 +66,10 @@ class TodoStorage(private val context: Context) {
                         category = obj.optString("category", "Kuliah"),
                         priority = priority,
                         isCompleted = obj.optBoolean("isCompleted", false),
-                        createdAt = obj.optLong("createdAt", System.currentTimeMillis())
+                        createdAt = obj.optLong("createdAt", System.currentTimeMillis()),
+                        estimatedMinutes = obj.optInt("estimatedMinutes", 30),
+                        startHour = obj.optInt("startHour", 8),
+                        startMinute = obj.optInt("startMinute", 0)
                     )
                 )
             }
@@ -87,6 +90,9 @@ class TodoStorage(private val context: Context) {
             obj.put("priority", item.priority.name)
             obj.put("isCompleted", item.isCompleted)
             obj.put("createdAt", item.createdAt)
+            obj.put("estimatedMinutes", item.estimatedMinutes)
+            obj.put("startHour", item.startHour)
+            obj.put("startMinute", item.startMinute)
             jsonArray.put(obj)
         }
         prefs.edit().putString("todos_json", jsonArray.toString()).apply()

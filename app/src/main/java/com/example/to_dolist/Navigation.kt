@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.example.to_dolist.ui.detail.TaskDetailScreen
 import com.example.to_dolist.ui.main.MainScreen
 
 @Composable
@@ -19,6 +20,13 @@ fun MainNavigation() {
       entryProvider {
         entry<Main> {
           MainScreen(onItemClick = { navKey -> backStack.add(navKey) }, modifier = Modifier.fillMaxSize())
+        }
+        entry<TaskDetail> { taskDetail ->
+          TaskDetailScreen(
+            detail = taskDetail,
+            onBack = { backStack.removeLastOrNull() },
+            modifier = Modifier.fillMaxSize()
+          )
         }
       },
   )
