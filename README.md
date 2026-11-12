@@ -4,30 +4,47 @@ Aplikasi Android berbasis Native (Kotlin & Jetpack Compose) yang dirancang untuk
 
 ---
 
+## 🎬 Video Demo Tugas 2 (Logika Interaktif & Navigasi)
+Tonton video demo alur logika interaktif, validasi input, navigasi layar detail, dan integrasi alarm HP:
+👉 **[Tonton Video Demo di Google Drive](https://drive.google.com/file/d/1BMOgXETpYOTlCXAxZvc9mMHHvdwe6BKa/view?usp=drive_link)**
+
+> **Cakupan Video Demo**:
+> - **Validasi Input**: Menunjukkan penolakan input tidak valid (judul kosong atau estimasi waktu 0 menit).
+> - **Logika Interaktif**: Menghitung estimasi target waktu selesai dan klasifikasi beban kerja (`when`).
+> - **Navigasi Antar Layar**: Perpindahan mulus ke `TaskDetailScreen` membawa paket data hasil olahan.
+> - **Eksplorasi Intent Implisit**: Menyetel alarm pengingat tugas di aplikasi Jam weker bawaan HP.
+
+---
+
 ## 📌 Pengertian Proyek
-**To-Do List App** adalah aplikasi manajemen tugas harian yang dibangun menggunakan arsitektur modern Android (Material 3). Aplikasi ini memungkinkan pengguna untuk memantau produktivitas dengan fitur status progres tugas, pembagian kategori, serta penentuan tingkat prioritas (Tinggi, Sedang, Rendah).
+**To-Do List App** adalah aplikasi manajemen tugas harian yang dibangun menggunakan arsitektur modern Android (Material 3). Aplikasi ini memungkinkan pengguna untuk memantau produktivitas dengan fitur status progres tugas, pembagian kategori, penentuan tingkat prioritas (Tinggi, Sedang, Rendah), serta perencanaan estimasi waktu dan integrasi alarm.
 
 ---
 
 ## ✨ Fitur-Fitur Utama
 
-### 1. Manajemen Tugas Harian (CRUD)
-- **Tambah Tugas Baru**: Input judul tugas, deskripsi, pemilihan kategori, dan tingkat prioritas.
+### 1. Pengembangan Tugas 2 (Logika Interaktif, Validasi & Navigasi)
+- **Validasi Input 2 Kolom**: Memvalidasi judul tugas wajib diisi serta estimasi pengerjaan harus berupa angka $> 0$ menit dengan pesan error informatif.
+- **Logika Interaktif Waktu & Beban Kerja**:
+  - Menghitung waktu target tugas selesai: $(\text{Jam Mulai} + \text{Estimasi Menit}) \rightarrow \text{HH:mm WIB}$.
+  - Mengklasifikasikan beban kerja & rekomendasi fokus (`when` expression):
+    - $< 30$ mnt: *Tugas Ringan (Quick Win)*
+    - $30 - 90$ mnt: *Tugas Sedang (Fokus Terarah)*
+    - $> 90$ mnt: *Tugas Berat (Teknik Pomodoro: 25 mnt kerja, 5 mnt istirahat)*
+- **Navigasi Layar Baru (`TaskDetailScreen`)**: Membawa hasil olahan data ke layar baru menggunakan **Navigation 3** (`NavKey`).
+- **Integrasi Alarm HP (Implicit Intent)**: Tombol *Pasang Pengingat di Alarm HP* untuk menyetel alarm weker bawaan HP secara otomatis (`AlarmClock.ACTION_SET_ALARM`).
+
+### 2. Manajemen Tugas Harian (CRUD)
+- **Tambah Tugas & Rencana Baru**: Input judul, deskripsi, estimasi waktu, jam mulai, kategori, dan prioritas.
 - **Tandai Selesai**: Checkbox interaktif dengan efek *strike-through* otomatis.
 - **Hapus Tugas**: Menghapus tugas perorangan atau membersihkan seluruh tugas yang sudah tuntas dengan tombol *Hapus Tugas Selesai*.
 
-### 2. Pengelompokan & Penyaringan (Filter)
+### 3. Pengelompokan & Penyaringan (Filter)
 - **Filter Status**: Filter berdasarkan *Semua*, *Aktif*, atau *Selesai*.
 - **Filter Kategori**: Mengelompokkan aktivitas berdasarkan kategori (*Kuliah*, *Pribadi*, *Pekerjaan*, *Lainnya*).
 
-### 3. Indikator Progres Real-Time
+### 4. Indikator Progres Real-Time
 - Kartu progres dinamis (*LinearProgressIndicator*) dengan persentase penyelesaian tugas secara langsung.
-
-### 4. Tingkat Prioritas Visual
-- Badge warna prioritas:
-  - 🔴 **Tinggi** (Merah)
-  - 🟠 **Sedang** (Orange)
-  - 🟢 **Rendah** (Hijau)
 
 ### 5. Penyimpanan Data Lokal (Persistence)
 - Data tugas tersimpan aman di penyimpanan internal perangkat (*SharedPreferences JSON*), sehingga catatan tidak hilang meskipun aplikasi ditutup atau perangkat di-restart.
@@ -42,15 +59,19 @@ TodoListApp/
 │   │   └── main/
 │   │       ├── java/com/example/to_dolist/
 │   │       │   ├── MainActivity.kt           # Activity utama & inisialisasi aplikasi
-│   │       │   ├── Navigation.kt             # Pengaturan navigasi layar
+│   │       │   ├── Navigation.kt             # Pengaturan navigasi layar (Navigation 3)
+│   │       │   ├── NavigationKeys.kt         # Definisi rute NavKey (Main & TaskDetail)
 │   │       │   ├── model/
-│   │       │   │   └── TodoItem.kt           # Data model tugas & enum prioritas
+│   │       │   │   └── TodoItem.kt           # Data model tugas, prioritas & estimasi waktu
 │   │       │   ├── data/
 │   │       │   │   └── TodoStorage.kt        # Logika penyimpanan lokal (SharedPreferences JSON)
-│   │       │   ├── ui/main/
-│   │       │   │   └── MainScreen.kt         # Tampilan UI To-Do List (Jetpack Compose Material 3)
-│   │       │   └── theme/                    # Pengaturan tema, tipografi, dan warna
-│   │       └── AndroidManifest.xml           # Konfigurasi manifest aplikasi Android
+│   │       │   ├── ui/
+│   │       │   │   ├── main/
+│   │       │   │   │   └── MainScreen.kt     # Layar Utama: daftar tugas, validasi, logika waktu
+│   │       │   │   ├── detail/
+│   │       │   │   │   └── TaskDetailScreen.kt # Layar Baru: hasil olahan data & pemicu alarm HP
+│   │       │   │   └── theme/                # Pengaturan tema, tipografi, dan warna
+│   │       └── AndroidManifest.xml           # Konfigurasi manifest & izin alarm
 │   └── build.gradle.kts                      # Dependensi modul aplikasi
 ├── gradle/                                   # Konfigurasi Gradle Wrapper
 ├── build.gradle.kts                          # Konfigurasi Gradle Root
