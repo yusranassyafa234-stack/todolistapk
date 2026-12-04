@@ -52,6 +52,11 @@ dependencies {
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.activity.compose)
+  implementation(libs.kotlinx.coroutines.android)
+
+  // Networking (Retrofit & Gson)
+  implementation(libs.retrofit)
+  implementation(libs.retrofit.converter.gson)
 
   // Arch Components
   implementation(libs.androidx.lifecycle.runtime.compose)

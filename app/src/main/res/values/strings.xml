@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">To-Do List</string>
+    <string name="memuat_data">Memuat data pengguna...</string>
+    <string name="pengguna_dimuat">10 pengguna berhasil dimuat</string>
+    <string name="gagal_terhubung">Gagal terhubung ke server. Periksa koneksi internet.</string>
 </resources>
