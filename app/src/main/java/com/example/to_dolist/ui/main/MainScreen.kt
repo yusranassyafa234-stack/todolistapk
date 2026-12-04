@@ -1,5 +1,6 @@
 package com.example.to_dolist.ui.main
 
+import android.content.Intent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -28,6 +29,7 @@ import com.example.to_dolist.TaskDetail
 import com.example.to_dolist.data.TodoStorage
 import com.example.to_dolist.model.Priority
 import com.example.to_dolist.model.TodoItem
+import com.example.to_dolist.ui.users.UserListActivity
 import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,6 +102,17 @@ fun MainScreen(
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+                },
+                actions = {
+                    FilledTonalButton(
+                        onClick = {
+                            context.startActivity(Intent(context, UserListActivity::class.java))
+                        },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(end = 8.dp)
+                    ) {
+                        Text("Lihat Pengguna", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
