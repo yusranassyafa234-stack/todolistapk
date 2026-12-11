@@ -29,6 +29,7 @@ import com.example.to_dolist.TaskDetail
 import com.example.to_dolist.data.TodoStorage
 import com.example.to_dolist.model.Priority
 import com.example.to_dolist.model.TodoItem
+import com.example.to_dolist.ui.device.DeviceActivity
 import com.example.to_dolist.ui.users.UserListActivity
 import java.util.Calendar
 
@@ -105,14 +106,26 @@ fun MainScreen(
                     }
                 },
                 actions = {
-                    FilledTonalButton(
-                        onClick = {
-                            context.startActivity(Intent(context, UserListActivity::class.java))
-                        },
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.padding(end = 8.dp)
                     ) {
-                        Text("Lihat Pengguna", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        FilledTonalButton(
+                            onClick = {
+                                context.startActivity(Intent(context, DeviceActivity::class.java))
+                            },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text("Perangkat", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        FilledTonalButton(
+                            onClick = {
+                                context.startActivity(Intent(context, UserListActivity::class.java))
+                            },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text("Pengguna", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
