@@ -1,9 +1,13 @@
 package com.example.to_dolist.ui.detail
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Build
 import android.provider.AlarmClock
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.to_dolist.TaskDetail
+import com.example.to_dolist.util.NotificationHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,6 +33,32 @@ fun TaskDetailScreen(
 ) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
+
+    val sendTaskNotification = {
+        val sent = NotificationHelper.showNotification(
+            context = context,
+            title = "Pengingat Tugas: ${detail.title}",
+            message = "Prioritas ${detail.priority} • Estimasi ${detail.estimatedMinutes} mnt (Target selesai ${detail.targetTime})",
+            notifId = detail.id.hashCode()
+        )
+        if (sent) {
+            Toast.makeText(context, "Notifikasi pengingat tugas dikirim!", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val notifPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            sendTaskNotification()
+        } else {
+            Toast.makeText(
+                context,
+                "Izin notifikasi ditolak. Aktifkan di Pengaturan > Aplikasi > To-Do List > Izin.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     val priorityColor = when (detail.priority.lowercase()) {
         "tinggi" -> Color(0xFFE53935)
@@ -284,6 +315,27 @@ fun TaskDetailScreen(
             ) {
                 Text(
                     text = "⏰ Pasang Pengingat di Alarm HP",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            // 4b. Tombol Kirim Notifikasi Pengingat Tugas (Integrasi Tugas 3)
+            FilledTonalButton(
+                onClick = {
+                    if (NotificationHelper.hasNotificationPermission(context)) {
+                        sendTaskNotification()
+                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = "🔔 Kirim Notifikasi Pengingat Tugas",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
                 )
