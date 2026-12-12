@@ -23,7 +23,20 @@ Tonton video demo alur logika interaktif, validasi input, navigasi layar detail,
 
 ## ✨ Fitur-Fitur Utama
 
-### 1. Pengembangan Tugas 2 (Logika Interaktif, Validasi & Navigasi)
+### 1. Pengembangan Tugas 3 — Eksplorasi Fitur Perangkat (Pertemuan 12)
+- **Layar `DeviceActivity` (Notifikasi, Kamera, Lokasi)**:
+  - **Notifikasi Lokal**: Pembuatan `NotificationChannel` (Android 8+), pengecekan & permintaan izin runtime `POST_NOTIFICATIONS` (Android 13+), dan `PendingIntent.FLAG_IMMUTABLE`.
+  - **Kamera Bawaan**: Menggunakan `ActivityResultContracts.TakePicturePreview()` untuk mengambil pratinjau foto tanpa izin `CAMERA`, serta menangani pembatalan (`null`) secara aman.
+  - **Lokasi Terakhir**: Menggunakan `LocationManager` (`GPS_PROVIDER` + fallback `NETWORK_PROVIDER`) dengan pemeriksaan izin `FINE`/`COARSE_LOCATION`, cek GPS mati, serta menampilkan koordinat lintang, bujur, akurasi, dan waktu.
+- **Integrasi Fitur Perangkat ke To-Do List (`TaskDetailScreen`)**:
+  - Tombol **Kirim Notifikasi Pengingat Tugas** yang menggabungkan sumber data dinamis To-Do List (`SharedPreferences`) dengan fitur **Notifikasi Lokal**.
+
+### 2. Pemrograman Asinkron dengan Coroutine & API (Pertemuan 11)
+- **Daftar Pengguna (`UserListActivity`)**: Mengambil 10 data pengguna dari REST API `JSONPlaceholder` (`https://jsonplaceholder.typicode.com/users`) secara asinkron menggunakan Retrofit (`suspend fun`), `lifecycleScope.launch`, dan `withContext(Dispatchers.IO)`.
+- **Penanganan 3 State**: Satu blok `try / catch / finally` untuk state *Loading*, *Sukses*, dan *Error* (mode pesawat/offline).
+- **Simulasi Proses Lama (`delay(3000)`)**: Tombol *Simulasi Lama (3s)* untuk membuktikan UI thread tetap responsif saat proses berjalan.
+
+### 3. Pengembangan Tugas 2 (Logika Interaktif, Validasi & Navigasi)
 - **Validasi Input 2 Kolom**: Memvalidasi judul tugas wajib diisi serta estimasi pengerjaan harus berupa angka $> 0$ menit dengan pesan error informatif.
 - **Logika Interaktif Waktu & Beban Kerja**:
   - Menghitung waktu target tugas selesai: $(\text{Jam Mulai} + \text{Estimasi Menit}) \rightarrow \text{HH:mm WIB}$.
@@ -34,20 +47,15 @@ Tonton video demo alur logika interaktif, validasi input, navigasi layar detail,
 - **Navigasi Layar Baru (`TaskDetailScreen`)**: Membawa hasil olahan data ke layar baru menggunakan **Navigation 3** (`NavKey`).
 - **Integrasi Alarm HP (Implicit Intent)**: Tombol *Pasang Pengingat di Alarm HP* untuk menyetel alarm weker bawaan HP secara otomatis (`AlarmClock.ACTION_SET_ALARM`).
 
-### 2. Manajemen Tugas Harian (CRUD)
+### 4. Manajemen Tugas Harian (CRUD)
 - **Tambah Tugas & Rencana Baru**: Input judul, deskripsi, estimasi waktu, jam mulai, kategori, dan prioritas.
 - **Tandai Selesai**: Checkbox interaktif dengan efek *strike-through* otomatis.
 - **Hapus Tugas**: Menghapus tugas perorangan atau membersihkan seluruh tugas yang sudah tuntas dengan tombol *Hapus Tugas Selesai*.
 
-### 3. Pengelompokan & Penyaringan (Filter)
-- **Filter Status**: Filter berdasarkan *Semua*, *Aktif*, atau *Selesai*.
-- **Filter Kategori**: Mengelompokkan aktivitas berdasarkan kategori (*Kuliah*, *Pribadi*, *Pekerjaan*, *Lainnya*).
-
-### 4. Indikator Progres Real-Time
-- Kartu progres dinamis (*LinearProgressIndicator*) dengan persentase penyelesaian tugas secara langsung.
-
-### 5. Penyimpanan Data Lokal (Persistence)
-- Data tugas tersimpan aman di penyimpanan internal perangkat (*SharedPreferences JSON*), sehingga catatan tidak hilang meskipun aplikasi ditutup atau perangkat di-restart.
+### 5. Pengelompokan, Penyaringan & Penyimpanan Lokal
+- **Filter Status & Kategori**: *Semua*, *Aktif*, *Selesai*, serta kategori (*Kuliah*, *Pribadi*, *Pekerjaan*, *Lainnya*).
+- **Indikator Progres Real-Time**: Kartu progres dinamis (*LinearProgressIndicator*).
+- **Penyimpanan Lokal**: Data tugas tersimpan permanen di penyimpanan internal perangkat (*SharedPreferences JSON*).
 
 ---
 
@@ -62,16 +70,26 @@ TodoListApp/
 │   │       │   ├── Navigation.kt             # Pengaturan navigasi layar (Navigation 3)
 │   │       │   ├── NavigationKeys.kt         # Definisi rute NavKey (Main & TaskDetail)
 │   │       │   ├── model/
-│   │       │   │   └── TodoItem.kt           # Data model tugas, prioritas & estimasi waktu
+│   │       │   │   ├── TodoItem.kt           # Data model tugas, prioritas & estimasi waktu
+│   │       │   │   └── User.kt               # Data model pengguna dari JSONPlaceholder API
+│   │       │   ├── network/
+│   │       │   │   ├── ApiService.kt         # Endpoint Retrofit menggunakan suspend function
+│   │       │   │   └── RetrofitClient.kt     # Singleton klien Retrofit
 │   │       │   ├── data/
 │   │       │   │   └── TodoStorage.kt        # Logika penyimpanan lokal (SharedPreferences JSON)
+│   │       │   ├── util/
+│   │       │   │   └── NotificationHelper.kt # Pengelola NotificationChannel & Notifikasi Lokal
 │   │       │   ├── ui/
 │   │       │   │   ├── main/
 │   │       │   │   │   └── MainScreen.kt     # Layar Utama: daftar tugas, validasi, logika waktu
 │   │       │   │   ├── detail/
-│   │       │   │   │   └── TaskDetailScreen.kt # Layar Baru: hasil olahan data & pemicu alarm HP
+│   │       │   │   │   └── TaskDetailScreen.kt # Layar Detail: alarm HP & notifikasi pengingat tugas
+│   │       │   │   ├── users/
+│   │       │   │   │   └── UserListActivity.kt # Layar Daftar Pengguna (Coroutine + Retrofit)
+│   │       │   │   ├── device/
+│   │       │   │   │   └── DeviceActivity.kt   # Layar Fitur Perangkat (Notifikasi, Kamera, Lokasi)
 │   │       │   │   └── theme/                # Pengaturan tema, tipografi, dan warna
-│   │       └── AndroidManifest.xml           # Konfigurasi manifest & izin alarm
+│   │       └── AndroidManifest.xml           # Konfigurasi manifest, izin & registrasi Activity
 │   └── build.gradle.kts                      # Dependensi modul aplikasi
 ├── gradle/                                   # Konfigurasi Gradle Wrapper
 ├── build.gradle.kts                          # Konfigurasi Gradle Root
@@ -84,6 +102,8 @@ TodoListApp/
 ## 🛠️ Teknologi yang Digunakan
 - **Bahasa Pemrograman**: Kotlin
 - **UI Toolkit**: Jetpack Compose & Material Design 3
+- **Asinkron & Networking**: Kotlin Coroutines (`kotlinx-coroutines-android`, `lifecycleScope`) & Retrofit 2 + Gson
+- **Fitur Perangkat**: `NotificationCompat`, `ActivityResultContracts.TakePicturePreview`, `LocationManager`
 - **Penyimpanan Lokal**: SharedPreferences dengan Serialisasi JSON
 - **Build System**: Gradle 9.x dengan Kotlin DSL (`build.gradle.kts`)
 - **Min SDK**: 24 (Android 7.0 Nougat ke atas)
